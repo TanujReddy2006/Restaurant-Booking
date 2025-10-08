@@ -52,6 +52,14 @@ function Navigation() {
               Profile
             </div>
           )}
+          {user && (
+            <div
+              className={`nav-item ${getActiveClass("bookings")}`}
+              onClick={() => navigate("/bookings")}
+            >
+              My Bookings
+            </div>
+          )}
           {user && user.role === "admin" && (
             <div
               className={`nav-item ${getActiveClass("admin")} admin`}

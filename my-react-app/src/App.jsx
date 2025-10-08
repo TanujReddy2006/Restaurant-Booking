@@ -7,6 +7,7 @@ import AboutUs from "./AboutUs";
 import Home from "./Home";
 import Restaurant from "./Restaurant";
 import Profile from "./Profile";
+import Bookings from "./Bookings";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/about" element={<><Navigation/><AboutUs/></>} />
         <Route path="/restaurant/:name" element={<><Navigation/><Restaurant/></>} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/bookings" element={<><Navigation/><Bookings/></>} />
       </Routes>
     </Router>
   );

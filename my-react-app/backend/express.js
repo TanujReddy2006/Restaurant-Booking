@@ -180,6 +180,27 @@ app.put("/api/profile", (req, res) => {
   });
 });
 
+// ===== GET /api/bookings - Fetch user's bookings =====
+app.get("/api/bookings", (req, res) => {
+  const { email } = req.query;
+
+  if (!email) {
+    return res.status(400).json({ message: "Email is required" });
+  }
+
+  db.query(
+    "SELECT * FROM bookings WHERE user_email = ? ORDER BY created_at DESC",
+    [email],
+    (err, result) => {
+      if (err) {
+        console.error("Bookings fetch error:", err);
+        return res.status(500).json({ message: "Database error" });
+      }
+      res.json({ bookings: result });
+    }
+  );
+});
+
 // ===== POST /api/book - Send booking email to restaurant =====
 app.post("/api/book", (req, res) => {
   console.log("POST /api/book HIT! Body:", req.body); // Confirm route is hit
@@ -190,7 +211,7 @@ app.post("/api/book", (req, res) => {
     return res.status(400).json({ message: "Missing booking details" });
   }
 
-  // Save booking to DB (status 'pending')
+  // Save booking to DB (status 'pending' by default)
   db.query(
     "INSERT INTO bookings (restaurant_name, restaurant_email, user_name, user_email, date, time, table_name, party_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     [restaurantName, restaurantEmail, userName, userEmail, date, time, table, partySize],
