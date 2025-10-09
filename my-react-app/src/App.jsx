@@ -8,6 +8,8 @@ import Home from "./Home";
 import Restaurant from "./Restaurant";
 import Profile from "./Profile";
 import Bookings from "./Bookings";
+import AddRestaurant from "./AddRestaurant";
+import AllBookings from "./AllBookings";
 
 function App() {
   return (
@@ -20,6 +22,9 @@ function App() {
         <Route path="/restaurant/:name" element={<><Navigation/><Restaurant/></>} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/bookings" element={<><Navigation/><Bookings/></>} />
+        <Route path="/add-restaurant" element={<><Navigation/><AddRestaurant/></>} />
+        <Route path="/all-bookings" element={<><Navigation/><AllBookings/></>} />
+
       </Routes>
     </Router>
   );

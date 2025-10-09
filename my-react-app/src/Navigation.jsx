@@ -6,13 +6,27 @@ function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const [user, setUser] = useState(null);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
 
   useEffect(() => {
-    // Load user from localStorage on mount
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
+    // Load user from localStorage on mount and whenever storage changes
+    const handleStorageChange = () => {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      } else {
+        setUser(null);
+      }
+    };
+
+    handleStorageChange(); // Initial load
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const getActiveClass = (view) => location.pathname === `/${view}` ? "active-link" : "";
@@ -24,6 +38,32 @@ function Navigation() {
     console.log("Logged out");
   };
 
+  const handleAdminLogin = () => {
+    if (adminPassword === 'admin123') { // Hardcoded admin password for demo purposes
+      const adminUser = { 
+        id: 0, 
+        name: 'Admin', 
+        email: 'admin@reservite.com', 
+        role: 'admin' 
+      };
+      localStorage.setItem('user', JSON.stringify(adminUser));
+      setUser(adminUser);
+      setShowAdminModal(false);
+      setAdminPassword('');
+      navigate("/admin"); // Navigate to admin panel after successful login
+      console.log("Admin logged in");
+    } else {
+      alert('Invalid admin password');
+    }
+  };
+
+  const closeModal = () => {
+    setShowAdminModal(false);
+    setAdminPassword('');
+  };
+
+  const isAdmin = user && user.role === 'admin';
+
   return (
     <header className="navbar">
       <div className="navbar-container">
@@ -31,7 +71,7 @@ function Navigation() {
           🍽️ ReserVite
         </div>
 
-        <nav className="navbar-links">
+       <nav className="navbar-links">
           <div
             className={`nav-item ${getActiveClass("home")}`}
             onClick={() => navigate("/home")}
@@ -44,7 +84,7 @@ function Navigation() {
           >
             About Us
           </div>
-          {user && (
+          {!isAdmin && user && (
             <div
               className={`nav-item ${getActiveClass("profile")}`}
               onClick={() => navigate("/profile")}
@@ -52,7 +92,7 @@ function Navigation() {
               Profile
             </div>
           )}
-          {user && (
+          {!isAdmin && user && (
             <div
               className={`nav-item ${getActiveClass("bookings")}`}
               onClick={() => navigate("/bookings")}
@@ -60,10 +100,26 @@ function Navigation() {
               My Bookings
             </div>
           )}
-          {user && user.role === "admin" && (
+          {isAdmin && (
+            <div
+              className={`nav-item ${getActiveClass("all-bookings")}`}
+              onClick={() => navigate("/all-bookings")}
+            >
+              All Bookings
+            </div>
+          )}
+          {isAdmin && (
+            <div
+              className={`nav-item ${getActiveClass("add-restaurant")}`}
+              onClick={() => navigate("/add-restaurant")}
+            >
+              Add Restaurant
+            </div>
+          )}
+          {isAdmin && (
             <div
               className={`nav-item ${getActiveClass("admin")} admin`}
-              onClick={() => navigate("/admin")}
+              
             >
               Admin Panel
             </div>
@@ -76,15 +132,47 @@ function Navigation() {
               Logout
             </button>
           ) : (
-            <button
-              onClick={() => navigate("/login")}
-              className="login-btn"
-            >
-              Login / Register
-            </button>
+            <>
+              <button
+                onClick={() => navigate("/login")}
+                className="login-btn"
+              >
+                Login / Register
+              </button>
+              <button
+                onClick={() => setShowAdminModal(true)}
+                className="admin-login-btn"
+              >
+                Admin
+              </button>
+            </>
           )}
         </div>
       </div>
+
+      {/* Admin Login Modal */}
+      {showAdminModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>Admin Login</h3>
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Enter admin password"
+              className="admin-password-input"
+            />
+            <div className="modal-buttons">
+              <button onClick={handleAdminLogin} className="admin-submit-btn">
+                Login
+              </button>
+              <button onClick={closeModal} className="admin-cancel-btn">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

@@ -62,6 +62,22 @@ db.query(`
   }
 });
 
+// ===== CREATE RESTAURANTS TABLE =====
+db.query(`
+  CREATE TABLE IF NOT EXISTS restaurants (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`, (err) => {
+  if (err) {
+    console.error("Restaurants table creation error:", err);
+  } else {
+    console.log("Restaurants table ready!");
+  }
+});
+
 // ===== REGISTER route =====
 app.post("/api/register", (req, res) => {
   const { name, email, password } = req.body;
@@ -197,6 +213,42 @@ app.get("/api/bookings", (req, res) => {
         return res.status(500).json({ message: "Database error" });
       }
       res.json({ bookings: result });
+    }
+  );
+});
+
+// ===== GET /api/all-bookings - Fetch all bookings for admin =====
+app.get("/api/all-bookings", (req, res) => {
+  // In production, add auth check here
+  db.query(
+    "SELECT * FROM bookings ORDER BY created_at DESC",
+    (err, result) => {
+      if (err) {
+        console.error("All bookings fetch error:", err);
+        return res.status(500).json({ message: "Database error" });
+      }
+      res.json({ bookings: result });
+    }
+  );
+});
+
+// ===== POST /api/add-restaurant - Add new restaurant =====
+app.post("/api/add-restaurant", (req, res) => {
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ message: "Name and email required" });
+  }
+
+  db.query(
+    "INSERT INTO restaurants (name, email) VALUES (?, ?)",
+    [name, email],
+    (err, result) => {
+      if (err) {
+        console.error("Add restaurant error:", err);
+        return res.status(500).json({ message: "Failed to add restaurant" });
+      }
+      res.status(201).json({ message: "Restaurant added successfully!" });
     }
   );
 });
@@ -347,6 +399,22 @@ app.get("/api/reject/:id", (req, res) => {
       res.redirect('https://your-app-url/thank-you-rejected'); // Redirect to thank you page (update with your app URL)
     });
   });
+});
+// Backend updates for server.js (add if not present)
+
+// ===== GET /api/all-bookings - Fetch all bookings for admin =====
+app.get("/api/all-bookings", (req, res) => {
+  // In production, add auth check here (e.g., verify admin token)
+  db.query(
+    "SELECT * FROM bookings ORDER BY created_at DESC",
+    (err, result) => {
+      if (err) {
+        console.error("All bookings fetch error:", err);
+        return res.status(500).json({ message: "Database error" });
+      }
+      res.json({ bookings: result });
+    }
+  );
 });
 
 // Catch-all for debugging 404s

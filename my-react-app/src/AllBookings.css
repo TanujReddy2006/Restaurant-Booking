@@ -1,0 +1,85 @@
+/* AllBookings.css */
+.all-bookings-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.all-bookings-container h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.all-bookings-container p {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.booking-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.booking-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.booking-card h3 {
+  margin: 0 0 15px 0;
+  color: #333;
+  font-size: 1.5em;
+}
+
+.booking-card p {
+  margin: 8px 0;
+  color: #555;
+}
+
+.booking-card strong {
+  color: #333;
+}
+
+/* Status colors */
+.booking-card span[style*="color: green"] {
+  color: green !important;
+}
+
+.booking-card span[style*="color: red"] {
+  color: red !important;
+}
+
+.booking-card span[style*="color: orange"] {
+  color: orange !important;
+}
+
+.booking-card span[style*="color: gray"] {
+  color: gray !important;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  .all-bookings-container {
+    padding: 10px;
+  }
+
+  .booking-card {
+    padding: 15px;
+  }
+
+  .booking-card h3 {
+    font-size: 1.3em;
+  }
+}
